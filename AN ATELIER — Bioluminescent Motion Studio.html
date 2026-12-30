@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AN ATELIER — Bioluminescent Motion Studio</title>
+
+  <!-- Google Fonts: Playfair Display, Syne & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            display: ['Syne', 'Space Grotesk', 'sans-serif'],
+            sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            void: '#030807',
+            deepTeal: '#061210',
+            mint: '#34d399',
+            tealGlow: '#2dd4bf',
+            amberGlow: '#fbbf24',
+            violetMist: '#a78bfa',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =================================================================
+       1. DESIGN TOKENS — Bioluminescent Cosmic Botanical / Aurora Noir
+       ================================================================= */
+    :root {
+      --bg-void: #030807;
+      --bg-deep: #061210;
+      --mint: #34d399;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --glass-bg: rgba(8, 22, 19, 0.52);
+      --glass-border: rgba(52, 211, 153, 0.16);
+      --text-main: #ecfdf5;
+      --text-muted: rgba(209, 250, 229, 0.66);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 10%, #091d19 0%, var(--bg-deep) 45%, var(--bg-void) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (pointer: fine) {
+      body, a, button, .cursor-zone {
+        cursor: none;
+      }
+    }
+
+    /* Fullscreen Liquid Aurora & Bioluminescent Spores Canvas */
+    #aurora-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Organic Liquid Glassmorphism */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Bioluminescent Gradient Typography */
+    .bio-text {
+      background: linear-gradient(115deg, var(--mint) 0%, var(--teal) 32%, var(--amber) 64%, var(--violet) 86%, var(--mint) 100%);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: bioFlow 10s linear infinite;
+    }
+
+    @keyframes bioFlow {
+      to { background-position: 260% center; }
+    }
+
+    /* Scroll Progress Hairline */
+    #scroll-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 1000;
+      background: linear-gradient(90deg, var(--mint), var(--teal), var(--amber), var(--violet));
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.7);
+      will-change: width;
+    }
+
+    /* =================================================================
+       2. ORGANIC MORPHING BLOB CURSOR
+       ================================================================= */
+    #blob-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 58% 42% 65% 35% / 45% 58% 42% 55%;
+      background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, 0.85), rgba(45, 212, 191, 0.45));
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      will-change: transform, width, height, border-radius;
+      animation: blobMorph 6s ease-in-out infinite alternate;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease,
+                  background 0.3s ease;
+    }
+
+    #blob-cursor.active-label {
+      width: 96px;
+      height: 44px;
+      background: rgba(6, 22, 18, 0.82);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 28px rgba(45, 212, 191, 0.38);
+    }
+
+    #blob-cursor span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mint);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #blob-cursor.active-label span {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes blobMorph {
+      0%   { border-radius: 58% 42% 65% 35% / 45% 58% 42% 55%; }
+      50%  { border-radius: 40% 60% 42% 58% / 62% 38% 60% 40%; }
+      100% { border-radius: 64% 36% 52% 48% / 48% 62% 38% 52%; }
+    }
+
+    /* =================================================================
+       3. HERO MORPHING ORGANIC GLASS ORB
+       ================================================================= */
+    .hero-orb {
+      width: min(74vw, 380px);
+      height: min(74vw, 380px);
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      background:
+        radial-gradient(circle at 28% 25%, rgba(251, 191, 36, 0.28), transparent 45%),
+        radial-gradient(circle at 75% 70%, rgba(167, 139, 250, 0.32), transparent 52%),
+        radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.24), rgba(6, 18, 16, 0.2) 70%);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      box-shadow:
+        inset 0 0 60px rgba(45, 212, 191, 0.22),
+        0 0 90px rgba(52, 211, 153, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: orbLiquid 11s ease-in-out infinite alternate;
+      will-change: border-radius, transform;
+    }
+
+    @keyframes orbLiquid {
+      0%   { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: rotate(0deg) scale(1); }
+      33%  { border-radius: 38% 62% 65% 35% / 44% 56% 44% 56%; transform: rotate(8deg) scale(1.04); }
+      66%  { border-radius: 70% 30% 46% 54% / 36% 64% 36% 64%; transform: rotate(-6deg) scale(0.98); }
+      100% { border-radius: 46% 54% 34% 66% / 58% 42% 58% 42%; transform: rotate(4deg) scale(1.02); }
+    }
+
+    /* =================================================================
+       4. MAGNETIC LIQUID-FILL PILL BUTTONS
+       ================================================================= */
+    .liquid-btn {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .liquid-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(110deg, var(--mint), var(--teal), var(--amber));
+      transform: translateY(102%) scale(1.08);
+      border-radius: 50% 50% 0 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+    }
+
+    .liquid-btn:hover::before {
+      transform: translateY(0%) scale(1);
+      border-radius: 0;
+    }
+
+    .liquid-btn:hover {
+      color: #030807;
+      border-color: transparent;
+    }
+
+    /* =================================================================
+       5. SPLIT-WORD & BLUR-TO-SHARP SCROLL REVEALS
+       ================================================================= */
+    .split-wrap {
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+
+    .split-word {
+      display: inline-block;
+      transform: translate3d(0, 115%, 0);
+      opacity: 0;
+      filter: blur(8px);
+      will-change: transform, opacity, filter;
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.95s ease,
+                  filter 0.95s ease;
+    }
+
+    .in-view .split-word {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      filter: blur(0px);
+    }
+
+    .blur-reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      filter: blur(10px);
+      will-change: transform, opacity, filter;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), filter 0.85s ease;
+    }
+
+    .blur-reveal.in-view {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: blur(0px);
+    }
+
+    /* =================================================================
+       6. DUAL OPPOSITE-DIRECTION KINETIC MARQUEES
+       ================================================================= */
+    .marquee-row {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeFwd 30s linear infinite;
+    }
+
+    .marquee-row.rev {
+      animation: marqueeRev 34s linear infinite;
+    }
+
+    .marquee-band:hover .marquee-row {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeFwd {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    @keyframes marqueeRev {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* =================================================================
+       7. DRAGGABLE HORIZONTAL LIQUID GALLERY
+       ================================================================= */
+    .gallery-scroll {
+      display: flex;
+      gap: 1.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1rem;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .gallery-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gallery-card {
+      position: relative;
+      flex: 0 0 300px;
+      scroll-snap-align: center;
+      border-radius: 30px;
+      overflow: hidden;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    }
+
+    @media (min-width: 768px) {
+      .gallery-card {
+        flex: 0 0 360px;
+      }
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-8px) scale(1.015);
+      border-color: rgba(52, 211, 153, 0.52);
+    }
+
+    .liquid-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        circle at var(--sx, 50%) var(--sy, 50%),
+        rgba(52, 211, 153, 0.24) 0%,
+        rgba(167, 139, 250, 0.12) 32%,
+        transparent 68%
+      );
+    }
+
+    .gallery-card:hover .liquid-sheen {
+      opacity: 1;
+    }
+
+    /* =================================================================
+       8. ANIMATED SVG WAVE DIVIDERS
+       ================================================================= */
+    .wave-shift {
+      animation: waveDrift 14s linear infinite;
+    }
+    @keyframes waveDrift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =================================================================
+       9. MODAL SCALE-BLUR ENTRANCE
+       ================================================================= */
+    #atelier-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #atelier-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #atelier-modal .modal-panel {
+      transform: scale(0.9) translateY(24px);
+      filter: blur(12px);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+    }
+    #atelier-modal.open .modal-panel {
+      transform: scale(1) translateY(0);
+      filter: blur(0px);
+    }
+
+    /* =================================================================
+       10. GIANT OUTLINE-TO-FILL FOOTER WORDMARK
+       ================================================================= */
+    .footer-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(52, 211, 153, 0.48);
+      transition: color 0.5s ease, -webkit-text-stroke-color 0.5s ease, text-shadow 0.5s ease;
+    }
+    .footer-outline:hover {
+      color: var(--mint);
+      -webkit-text-stroke-color: var(--mint);
+      text-shadow: 0 0 60px rgba(52, 211, 153, 0.45);
+    }
+  </style>
+</head>
+<body class="selection:bg-emerald-400/30 selection:text-emerald-100">
+
+  <!-- Top Scroll Progress Hairline -->
+  <div id="scroll-line"></div>
+
+  <!-- Organic Morphing Blob Cursor -->
+  <div id="blob-cursor"><span id="blob-label"></span></div>
+
+  <!-- Full-screen Interactive Liquid Aurora & Bioluminescent Spores Canvas -->
+  <canvas id="aurora-canvas"></canvas>
+
+  <!-- Floating Glass Navbar -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 pt-5">
+    <nav class="max-w-7xl mx-auto liquid-glass rounded-full px-5 sm:px-7 py-3 flex items-center justify-between">
+      <!-- AN Logo -->
+      <a href="#hero" class="flex items-center gap-3 cursor-zone" data-cursor="TOP">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 via-teal-300 to-violet-400 p-[1.5px] shadow-[0_0_16px_rgba(52,211,153,0.35)]">
+          <span class="w-full h-full rounded-full bg-[#040c0a] flex items-center justify-center font-display font-extrabold text-[11px] bio-text">AN</span>
+        </span>
+        <span class="font-display font-bold tracking-wider text-sm sm:text-base text-emerald-50">
+          AN <span class="font-serif italic font-normal text-emerald-300/90">Atelier</span>
+        </span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-[0.18em] text-emerald-100/70">
+        <a href="#gallery" class="hover:text-emerald-300 transition-colors cursor-zone" data-cursor="VIEW">Artifacts</a>
+        <a href="#synthesizer" class="hover:text-teal-300 transition-colors cursor-zone" data-cursor="WAVE">Ripple Pad</a>
+        <a href="#telemetry" class="hover:text-amber-300 transition-colors cursor-zone" data-cursor="STATS">Telemetry</a>
+      </div>
+
+      <!-- Energy Badge / CTA -->
+      <a href="#synthesizer" class="px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider border border-emerald-400/35 text-emerald-100 liquid-btn cursor-zone" data-cursor="WAVE">
+        Play Wave
+      </a>
+    </nav>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ===============================================================
+         1. KINETIC HERO SECTION
+         =============================================================== -->
+    <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-8 pt-28 pb-16 text-center overflow-hidden">
+      <!-- Floating Organic Glass Orb behind headline -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="hero-orb flex items-center justify-center">
+          <span class="font-display font-extrabold text-[7rem] sm:text-[10rem] leading-none tracking-tighter text-emerald-200/10 select-none">AN</span>
+        </div>
+      </div>
+
+      <div class="relative max-w-5xl mx-auto">
+        <!-- Floating Status Pill -->
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass text-[11px] font-medium uppercase tracking-[0.22em] text-emerald-200 mb-7 blur-reveal in-view">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#34d399]"></span>
+          <span>AN Atelier • Bioluminescent Motion Lab</span>
+        </div>
+
+        <!-- Dramatic Split-Word Reveal Headline -->
+        <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-8xl tracking-[-0.03em] leading-[0.98] mb-6 in-view">
+          <span class="split-wrap"><span class="split-word" style="transition-delay:0.06s;">Living</span></span>
+          <span class="split-wrap"><span class="split-word font-serif italic font-normal bio-text pr-2" style="transition-delay:0.16s;">Aurora</span></span>
+          <br />
+          <span class="split-wrap"><span class="split-word" style="transition-delay:0.26s;">Crafted</span></span>
+          <span class="split-wrap"><span class="split-word" style="transition-delay:0.36s;">by</span></span>
+          <span class="split-wrap"><span class="split-word bio-text" style="transition-delay:0.44s;">AN</span></span>
+        </h1>
+
+        <p class="max-w-xl mx-auto text-sm sm:text-lg text-emerald-100/70 leading-relaxed mb-9 blur-reveal in-view" style="transition-delay: 0.45s;">
+          A serene, organic digital conservatory where liquid aurora ribbons, floating bioluminescent spores, and tactile 120fps physics converge.
+        </p>
+
+        <!-- Magnetic Pill CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10 blur-reveal in-view" style="transition-delay: 0.55s;">
+          <a href="#gallery" class="w-full sm:w-auto px-8 py-4 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-emerald-400 text-[#030807] shadow-[0_0_32px_rgba(52,211,153,0.35)] liquid-btn cursor-zone" data-cursor="EXPLORE">
+            Explore Artifacts
+          </a>
+          <a href="#synthesizer" class="w-full sm:w-auto px-8 py-4 rounded-full text-xs font-bold uppercase tracking-[0.18em] border border-emerald-400/35 text-emerald-100 liquid-glass liquid-btn cursor-zone" data-cursor="WAVE">
+            Open Ripple Pad
+          </a>
+        </div>
+
+        <!-- Live Aurora Energy Switcher -->
+        <div class="inline-flex items-center gap-2 p-1.5 rounded-full liquid-glass blur-reveal in-view" style="transition-delay: 0.65s;">
+          <span class="text-[10px] uppercase tracking-widest text-emerald-200/60 px-3 hidden sm:inline">Energy</span>
+          <button data-energy="calm" class="energy-btn px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-emerald-100/70 hover:text-white transition-all cursor-zone" data-cursor="CALM">
+            Calm
+          </button>
+          <button data-energy="pulse" class="energy-btn px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 transition-all cursor-zone" data-cursor="PULSE">
+            Pulse
+          </button>
+          <button data-energy="hyper" class="energy-btn px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-emerald-100/70 hover:text-white transition-all cursor-zone" data-cursor="HYPER">
+            Hyper
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated SVG Wave Divider -->
+    <div class="relative w-full overflow-hidden leading-none pointer-events-none opacity-65">
+      <svg class="wave-shift w-[200%] h-14 sm:h-20" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,60 C150,110 350,10 600,60 C850,110 1050,10 1200,60 L1200,120 L0,120 Z" fill="rgba(52, 211, 153, 0.08)"></path>
+        <path d="M0,80 C200,30 400,120 600,70 C800,20 1000,110 1200,70 L1200,120 L0,120 Z" fill="rgba(45, 212, 191, 0.06)"></path>
+      </svg>
+    </div>
+
+    <!-- ===============================================================
+         2. DUAL OPPOSITE-DIRECTION KINETIC MARQUEES
+         =============================================================== -->
+    <section class="py-7 border-y border-emerald-400/15 bg-[#040d0b]/70 backdrop-blur-md overflow-hidden marquee-band">
+      <div class="marquee-row items-center gap-10 font-display text-2xl sm:text-4xl font-bold uppercase tracking-wider text-emerald-100/20 mb-2">
+        <span>AN ATELIER</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span>
+        <span class="text-emerald-100/80">BIOLUMINESCENT MOTION</span><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]"></span>
+        <span>LIQUID AURORA</span><span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_12px_#a78bfa]"></span>
+        <span class="text-emerald-100/80">AN</span><span class="w-2.5 h-2.5 rounded-full bg-teal-400 shadow-[0_0_12px_#2dd4bf]"></span>
+        <!-- Loop Clone -->
+        <span>AN ATELIER</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span>
+        <span class="text-emerald-100/80">BIOLUMINESCENT MOTION</span><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24]"></span>
+        <span>LIQUID AURORA</span><span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_12px_#a78bfa]"></span>
+        <span class="text-emerald-100/80">AN</span><span class="w-2.5 h-2.5 rounded-full bg-teal-400 shadow-[0_0_12px_#2dd4bf]"></span>
+      </div>
+
+      <div class="marquee-row rev items-center gap-10 font-serif italic text-xl sm:text-3xl text-emerald-200/45">
+        <span>120fps organic physics</span><span class="text-amber-300">✦</span>
+        <span class="bio-text">harmonic ripples</span><span class="text-teal-300">✦</span>
+        <span>velvet midnight glass</span><span class="text-violet-300">✦</span>
+        <span class="bio-text">an atelier conservatory</span><span class="text-emerald-300">✦</span>
+        <!-- Loop Clone -->
+        <span>120fps organic physics</span><span class="text-amber-300">✦</span>
+        <span class="bio-text">harmonic ripples</span><span class="text-teal-300">✦</span>
+        <span>velvet midnight glass</span><span class="text-violet-300">✦</span>
+        <span class="bio-text">an atelier conservatory</span><span class="text-emerald-300">✦</span>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         3. HORIZONTAL DRAGGABLE LIQUID GALLERY
+         =============================================================== -->
+    <section id="gallery" class="py-24 sm:py-32 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 blur-reveal">
+          <div>
+            <span class="text-xs uppercase tracking-[0.26em] text-emerald-400 font-medium">01 — Living Archive</span>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl mt-2">
+              AN <span class="font-serif italic font-normal bio-text">Liquid</span> Gallery
+            </h2>
+          </div>
+          <p class="text-sm text-emerald-100/65 max-w-sm">
+            Drag horizontally or scroll across our bioluminescent artifacts. Click any card to inspect the experiment.
+          </p>
+        </div>
+
+        <div id="liquid-gallery" class="gallery-scroll cursor-zone" data-cursor="DRAG">
+          <!-- Card 1 -->
+          <article class="gallery-card liquid-glass p-7 cursor-pointer"
+                   data-title="AN Flora"
+                   data-tag="Generative Botany"
+                   data-desc="Procedural sine-wave aurora stems swaying with damped harmonic inertia and subtle amber bioluminescence at 120fps.">
+            <div class="liquid-sheen"></div>
+            <div class="flex justify-between text-[11px] uppercase tracking-widest text-emerald-300/75 mb-6">
+              <span>01</span><span>Botany</span>
+            </div>
+            <div class="h-44 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-400/15 to-amber-400/20 border border-emerald-400/20 flex items-center justify-center mb-6">
+              <div class="w-20 h-20 rounded-full border border-emerald-300/50 bg-emerald-400/10 shadow-[0_0_40px_rgba(52,211,153,0.3)] animate-pulse"></div>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-2">AN Flora</h3>
+            <p class="text-xs text-emerald-100/65 leading-relaxed">Luminous breathing gradients simulating deep-sea botanical luminescence.</p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="gallery-card liquid-glass p-7 cursor-pointer"
+                   data-title="AN Tide"
+                   data-tag="Fluid Dynamics"
+                   data-desc="Real-time concentric wave interference rendered on HTML5 Canvas with filament tethering between neighboring crests.">
+            <div class="liquid-sheen"></div>
+            <div class="flex justify-between text-[11px] uppercase tracking-widest text-teal-300/75 mb-6">
+              <span>02</span><span>Fluid</span>
+            </div>
+            <div class="h-44 rounded-2xl bg-gradient-to-br from-teal-500/25 via-emerald-400/10 to-violet-400/20 border border-teal-400/20 flex items-center justify-center mb-6">
+              <div class="w-24 h-24 rounded-full border-2 border-dashed border-teal-300/45 animate-spin" style="animation-duration:18s;"></div>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-2">AN Tide</h3>
+            <p class="text-xs text-emerald-100/65 leading-relaxed">Harmonic wave fields that respond instantaneously to pointer velocity.</p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="gallery-card liquid-glass p-7 cursor-pointer"
+                   data-title="AN Pollen"
+                   data-tag="Particle Ecosystem"
+                   data-desc="Hundreds of glowing spores suspended in velvet darkness, reacting magnetically to touch with silky spring damping.">
+            <div class="liquid-sheen"></div>
+            <div class="flex justify-between text-[11px] uppercase tracking-widest text-amber-300/80 mb-6">
+              <span>03</span><span>Spores</span>
+            </div>
+            <div class="h-44 rounded-2xl bg-gradient-to-br from-amber-500/20 via-emerald-400/15 to-teal-500/15 border border-amber-400/20 flex items-center justify-center mb-6">
+              <div class="w-16 h-16 rounded-2xl rotate-45 border border-amber-300/60 bg-amber-400/15 shadow-[0_0_35px_rgba(251,191,36,0.3)]"></div>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-2">AN Pollen</h3>
+            <p class="text-xs text-emerald-100/65 leading-relaxed">Solar-amber drifting spores orbiting delicately around user interaction.</p>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="gallery-card liquid-glass p-7 cursor-pointer"
+                   data-title="AN Nebula"
+                   data-tag="Chromatic Shader"
+                   data-desc="Layered violet mist and emerald aurora curtains blending smoothly through GPU-composited transforms and blur masks.">
+            <div class="liquid-sheen"></div>
+            <div class="flex justify-between text-[11px] uppercase tracking-widest text-violet-300/80 mb-6">
+              <span>04</span><span>Aurora</span>
+            </div>
+            <div class="h-44 rounded-2xl bg-gradient-to-br from-violet-500/25 via-teal-400/15 to-emerald-400/20 border border-violet-400/20 flex items-center justify-center mb-6">
+              <div class="w-24 h-14 rounded-full bg-violet-400/20 border border-violet-300/50 blur-[1px]"></div>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-2">AN Nebula</h3>
+            <p class="text-xs text-emerald-100/65 leading-relaxed">Soft-focus cosmic botanical haze engineered for serene luxury depth.</p>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="gallery-card liquid-glass p-7 cursor-pointer"
+                   data-title="AN Pulse"
+                   data-tag="Kinetic System"
+                   data-desc="Live energy modulation switching the entire visual conservatory between Calm, Pulse, and Hyper harmonic states.">
+            <div class="liquid-sheen"></div>
+            <div class="flex justify-between text-[11px] uppercase tracking-widest text-emerald-300/80 mb-6">
+              <span>05</span><span>Motion</span>
+            </div>
+            <div class="h-44 rounded-2xl bg-gradient-to-br from-emerald-500/25 via-amber-400/10 to-violet-500/25 border border-emerald-400/20 flex items-center justify-center mb-6">
+              <span class="font-display font-extrabold text-4xl bio-text">AN</span>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-2">AN Pulse</h3>
+            <p class="text-xs text-emerald-100/65 leading-relaxed">Unified delta-time rhythm syncing waves, spores, and morphing glass.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         4. INTERACTIVE HARMONIC RIPPLE SYNTHESIZER PAD
+         =============================================================== -->
+    <section id="synthesizer" class="py-20 sm:py-28 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 blur-reveal">
+          <div>
+            <span class="text-xs uppercase tracking-[0.26em] text-teal-400 font-medium">02 — Tactile Canvas</span>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl mt-2">
+              Harmonic <span class="font-serif italic font-normal bio-text">Ripple</span> Pad
+            </h2>
+          </div>
+          <button id="clear-ripples" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-emerald-400/35 text-emerald-100 liquid-btn cursor-zone" data-cursor="CLEAR">
+            Reset Waves
+          </button>
+        </div>
+
+        <div id="ripple-container" class="relative liquid-glass rounded-[36px] w-full h-[360px] sm:h-[440px] overflow-hidden cursor-zone" data-cursor="WAVE">
+          <canvas id="ripple-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+            <span class="font-serif italic text-3xl sm:text-6xl text-emerald-200/15">Click or Drag to Ripple</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         5. ANIMATED STAT COUNTERS
+         =============================================================== -->
+    <section id="telemetry" class="py-20 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto liquid-glass rounded-[32px] p-8 sm:p-14 blur-reveal">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+          <div>
+            <div class="font-display font-extrabold text-4xl sm:text-6xl bio-text mb-2">
+              <span class="an-counter" data-target="120" data-suffix="Hz">0</span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-emerald-100/60">Smooth Fluidity</p>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-4xl sm:text-6xl bio-text mb-2">
+              <span class="an-counter" data-target="48" data-suffix="+">0</span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-emerald-100/60">Organic Shaders</p>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-4xl sm:text-6xl bio-text mb-2">
+              <span class="an-counter" data-target="96" data-suffix="">0</span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-emerald-100/60">Active Spores</p>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-4xl sm:text-6xl bio-text mb-2">
+              <span class="an-counter" data-target="100" data-suffix="%">0</span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-emerald-100/60">GitHub Ready</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Footer with Giant Outline-to-Fill "AN" Wordmark -->
+  <footer class="relative z-10 border-t border-emerald-400/15 pt-20 pb-12 px-4 sm:px-8 mt-10">
+    <div class="max-w-7xl mx-auto text-center">
+      <a href="#hero" class="inline-block font-display font-extrabold text-[6.5rem] sm:text-[11rem] lg:text-[14rem] leading-none tracking-tighter footer-outline cursor-zone" data-cursor="TOP">
+        AN
+      </a>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-emerald-400/10 text-xs uppercase tracking-[0.2em] text-emerald-100/55">
+        <div>AN Atelier • Liquid Aurora Conservatory</div>
+        <button id="back-to-top" class="px-5 py-2.5 rounded-full border border-emerald-400/35 text-emerald-100 liquid-btn cursor-zone" data-cursor="TOP">
+          Back to Top ↑
+        </button>
+        <div>© 2026 AN</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Animated Scale-Blur Project Modal -->
+  <div id="atelier-modal" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#020605]/75 backdrop-blur-md">
+    <div class="modal-panel liquid-glass rounded-[32px] max-w-lg w-full p-8 sm:p-10 relative border border-emerald-400/30">
+      <button id="modal-close" aria-label="Close" class="absolute top-6 right-6 w-10 h-10 rounded-full border border-emerald-400/30 flex items-center justify-center text-emerald-200 hover:bg-emerald-400/15 transition-colors cursor-zone" data-cursor="CLOSE">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <span id="modal-tag" class="text-[11px] uppercase tracking-[0.24em] text-emerald-400 font-semibold"></span>
+      <h3 id="modal-title" class="font-display font-bold text-3xl sm:text-4xl mt-2 mb-4 text-emerald-50"></h3>
+      <p id="modal-desc" class="text-sm sm:text-base text-emerald-100/75 leading-relaxed mb-8"></p>
+      <button id="modal-ok" class="w-full py-3.5 rounded-full font-display font-bold text-xs uppercase tracking-[0.2em] bg-emerald-400 text-[#030807] liquid-btn cursor-zone" data-cursor="DONE">
+        Return to Conservatory
+      </button>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       120FPS DELTA-TIME ANIMATION ENGINE
+       ================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. SCROLL HAIRLINE & BACK TO TOP
+         --------------------------------------------------------------- */
+      const scrollLine = document.getElementById('scroll-line');
+      window.addEventListener('scroll', () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollLine.style.width = `${(window.scrollY / max) * 100}%`;
+      }, { passive: true });
+
+      document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* ---------------------------------------------------------------
+         2. ORGANIC MORPHING BLOB CURSOR
+         --------------------------------------------------------------- */
+      const isFine = window.matchMedia('(pointer: fine)').matches;
+      const blob = document.getElementById('blob-cursor');
+      const blobLabel = document.getElementById('blob-label');
+      let bx = window.innerWidth / 2, by = window.innerHeight / 2;
+      let tx = bx, ty = by;
+
+      if (isFine && blob) {
+        window.addEventListener('mousemove', (e) => {
+          tx = e.clientX;
+          ty = e.clientY;
+          blob.style.opacity = '1';
+        }, { passive: true });
+
+        function loopBlob() {
+          bx += (tx - bx) * 0.16;
+          by += (ty - by) * 0.16;
+          blob.style.transform = `translate3d(${bx}px, ${by}px, 0) translate(-50%, -50%)`;
+          requestAnimationFrame(loopBlob);
+        }
+        loopBlob();
+
+        document.addEventListener('mouseover', (e) => {
+          const z = e.target.closest('.cursor-zone');
+          if (z && z.dataset.cursor) {
+            blobLabel.textContent = z.dataset.cursor;
+            blob.classList.add('active-label');
+          } else {
+            blob.classList.remove('active-label');
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         3. FULL-SCREEN LIQUID AURORA & BIOLUMINESCENT SPORES CANVAS
+         --------------------------------------------------------------- */
+      const aCanvas = document.getElementById('aurora-canvas');
+      const aCtx = aCanvas.getContext('2d');
+      let aw = 0, ah = 0;
+
+      const ENERGY = {
+        calm:  { speed: 0.45, drift: 0.4,  waveAmp: 0.7 },
+        pulse: { speed: 1.0,  drift: 0.9,  waveAmp: 1.0 },
+        hyper: { speed: 2.1,  drift: 1.85, waveAmp: 1.35 }
+      };
+      let currentEnergy = ENERGY.pulse;
+
+      let pointer = { x: null, y: null };
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches.length) {
+          pointer.x = e.touches[0].clientX;
+          pointer.y = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      const sporeColors = ['#34d399', '#2dd4bf', '#fbbf24', '#a78bfa'];
+      const spores = [];
+
+      function resizeAurora() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        aw = window.innerWidth;
+        ah = window.innerHeight;
+        aCanvas.width = aw * dpr;
+        aCanvas.height = ah * dpr;
+        aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSpores() {
+        spores.length = 0;
+        const count = aw < 640 ? 48 : 96;
+        for (let i = 0; i < count; i++) {
+          spores.push({
+            x: Math.random() * aw,
+            y: Math.random() * ah,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: -Math.random() * 0.4 - 0.1,
+            r: Math.random() * 2.4 + 0.9,
+            color: sporeColors[i % sporeColors.length],
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      resizeAurora();
+      initSpores();
+      window.addEventListener('resize', () => {
+        resizeAurora();
+        initSpores();
+      });
+
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.energy;
+          if (!ENERGY[key]) return;
+          currentEnergy = ENERGY[key];
+          document.querySelectorAll('.energy-btn').forEach(b => {
+            b.className = 'energy-btn px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider text-emerald-100/70 hover:text-white transition-all cursor-zone';
+          });
+          btn.className = 'energy-btn px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 transition-all cursor-zone';
+        });
+      });
+
+      let auroraTime = 0;
+      let lastAurora = performance.now();
+
+      function drawAuroraRibbon(baseY, amp, freq, phaseOffset, colorStop1, colorStop2) {
+        aCtx.beginPath();
+        aCtx.moveTo(0, ah);
+        const step = 36;
+        for (let x = 0; x <= aw + step; x += step) {
+          const y = baseY
+            + Math.sin(x * freq + auroraTime + phaseOffset) * amp * currentEnergy.waveAmp
+            + Math.cos(x * freq * 0.5 - auroraTime * 0.6) * (amp * 0.45);
+          aCtx.lineTo(x, y);
+        }
+        aCtx.lineTo(aw, ah);
+        aCtx.closePath();
+
+        const grad = aCtx.createLinearGradient(0, baseY - amp, aw, baseY + amp * 2);
+        grad.addColorStop(0, colorStop1);
+        grad.addColorStop(1, colorStop2);
+        aCtx.fillStyle = grad;
+        aCtx.fill();
+      }
+
+      function renderAurora(now) {
+        const dt = Math.min((now - lastAurora) / 1000, 0.05);
+        lastAurora = now;
+        auroraTime += dt * currentEnergy.speed;
+
+        aCtx.clearRect(0, 0, aw, ah);
+
+        // Flowing organic aurora ribbons
+        drawAuroraRibbon(ah * 0.56, 65, 0.0024, 0,   'rgba(52, 211, 153, 0.075)', 'rgba(6, 18, 16, 0.0)');
+        drawAuroraRibbon(ah * 0.64, 80, 0.0019, 1.8, 'rgba(45, 212, 191, 0.065)', 'rgba(167, 139, 250, 0.03)');
+        drawAuroraRibbon(ah * 0.74, 52, 0.0031, 3.4, 'rgba(251, 191, 36, 0.04)',  'rgba(3, 8, 7, 0.0)');
+
+        // Bioluminescent spores
+        for (let i = 0; i < spores.length; i++) {
+          const s = spores[i];
+          s.x += (s.vx + Math.sin(auroraTime + s.phase) * 0.25) * currentEnergy.drift;
+          s.y += s.vy * currentEnergy.drift;
+
+          if (s.y < -10) { s.y = ah + 10; s.x = Math.random() * aw; }
+          if (s.x < -10) s.x = aw + 10;
+          if (s.x > aw + 10) s.x = -10;
+
+          if (pointer.x !== null && pointer.y !== null) {
+            const dx = pointer.x - s.x;
+            const dy = pointer.y - s.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 160 && d > 0) {
+              const f = (160 - d) / 160;
+              s.x += (dx / d) * f * 1.4;
+              s.y += (dy / d) * f * 1.4;
+            }
+          }
+
+          const pulse = 0.6 + Math.sin(auroraTime * 2 + s.phase) * 0.35;
+          aCtx.beginPath();
+          aCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          aCtx.fillStyle = s.color;
+          aCtx.globalAlpha = pulse * 0.75;
+          aCtx.shadowBlur = 12;
+          aCtx.shadowColor = s.color;
+          aCtx.fill();
+        }
+        aCtx.globalAlpha = 1;
+        aCtx.shadowBlur = 0;
+
+        requestAnimationFrame(renderAurora);
+      }
+
+      /* ---------------------------------------------------------------
+         4. DRAGGABLE HORIZONTAL LIQUID GALLERY + MODAL
+         --------------------------------------------------------------- */
+      const gallery = document.getElementById('liquid-gallery');
+      let isDown = false, startX = 0, scrollLeft = 0;
+
+      gallery.addEventListener('pointerdown', (e) => {
+        isDown = true;
+        startX = e.pageX - gallery.offsetLeft;
+        scrollLeft = gallery.scrollLeft;
+      });
+      gallery.addEventListener('pointerleave', () => { isDown = false; });
+      gallery.addEventListener('pointerup', () => { isDown = false; });
+      gallery.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - gallery.offsetLeft;
+        const walk = (x - startX) * 1.4;
+        gallery.scrollLeft = scrollLeft - walk;
+      });
+
+      const modal = document.getElementById('atelier-modal');
+      const mTitle = document.getElementById('modal-title');
+      const mTag = document.getElementById('modal-tag');
+      const mDesc = document.getElementById('modal-desc');
+
+      document.querySelectorAll('.gallery-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--sx', `${((e.clientX - r.left) / r.width) * 100}%`);
+          card.style.setProperty('--sy', `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+        card.addEventListener('click', () => {
+          mTitle.textContent = card.dataset.title;
+          mTag.textContent = card.dataset.tag;
+          mDesc.textContent = card.dataset.desc;
+          modal.classList.add('open');
+        });
+      });
+
+      const closeModal = () => modal.classList.remove('open');
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-ok').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      /* ---------------------------------------------------------------
+         5. INTERACTIVE HARMONIC RIPPLE SYNTHESIZER PAD
+         --------------------------------------------------------------- */
+      const rBox = document.getElementById('ripple-container');
+      const rCanvas = document.getElementById('ripple-canvas');
+      const rCtx = rCanvas.getContext('2d');
+      let rw = 0, rh = 0;
+      const ripples = [];
+
+      function resizeRipple() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        rw = rBox.clientWidth;
+        rh = rBox.clientHeight;
+        rCanvas.width = rw * dpr;
+        rCanvas.height = rh * dpr;
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeRipple();
+      window.addEventListener('resize', resizeRipple);
+
+      function spawnRipple(x, y) {
+        ripples.push({
+          x, y,
+          r: 8,
+          maxR: 130 + Math.random() * 90,
+          alpha: 0.9,
+          color: sporeColors[Math.floor(Math.random() * sporeColors.length)]
+        });
+        if (ripples.length > 32) ripples.shift();
+      }
+
+      let isRippling = false;
+      rBox.addEventListener('pointerdown', (e) => {
+        isRippling = true;
+        const rect = rBox.getBoundingClientRect();
+        spawnRipple(e.clientX - rect.left, e.clientY - rect.top);
+      });
+      window.addEventListener('pointerup', () => { isRippling = false; });
+      rBox.addEventListener('pointermove', (e) => {
+        if (!isRippling) return;
+        const rect = rBox.getBoundingClientRect();
+        spawnRipple(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      document.getElementById('clear-ripples').addEventListener('click', () => {
+        ripples.length = 0;
+      });
+
+      function renderRipples() {
+        rCtx.clearRect(0, 0, rw, rh);
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 2.2;
+          rp.alpha = 1 - rp.r / rp.maxR;
+
+          if (rp.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+
+          // Connecting filaments between nearby ripples
+          for (let j = i - 1; j >= 0; j--) {
+            const rp2 = ripples[j];
+            const dist = Math.hypot(rp.x - rp2.x, rp.y - rp2.y);
+            if (dist < 190) {
+              rCtx.beginPath();
+              rCtx.moveTo(rp.x, rp.y);
+              rCtx.lineTo(rp2.x, rp2.y);
+              rCtx.strokeStyle = `rgba(52, 211, 153, ${Math.min(rp.alpha, rp2.alpha) * 0.25})`;
+              rCtx.lineWidth = 1;
+              rCtx.stroke();
+            }
+          }
+
+          rCtx.beginPath();
+          rCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          rCtx.strokeStyle = rp.color;
+          rCtx.globalAlpha = rp.alpha * 0.85;
+          rCtx.lineWidth = 1.8;
+          rCtx.stroke();
+        }
+        rCtx.globalAlpha = 1;
+        requestAnimationFrame(renderRipples);
+      }
+
+      /* ---------------------------------------------------------------
+         6. SCROLL REVEALS & ANIMATED STAT COUNTERS
+         --------------------------------------------------------------- */
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+
+      document.querySelectorAll('.blur-reveal').forEach(el => io.observe(el));
+
+      const counterIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = parseInt(el.dataset.target, 10);
+          const suffix = el.dataset.suffix || '';
+          const start = performance.now();
+          const dur = 1600;
+          function tick(now) {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = `${Math.floor(eased * target)}${suffix}`;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+          counterIO.unobserve(el);
+        });
+      }, { threshold: 0.45 });
+
+      document.querySelectorAll('.an-counter').forEach(el => counterIO.observe(el));
+
+      /* ---------------------------------------------------------------
+         7. BOOT ENGINES ON WINDOW LOAD
+         --------------------------------------------------------------- */
+      window.onload = function () {
+        lastAurora = performance.now();
+        requestAnimationFrame(renderAurora);
+        requestAnimationFrame(renderRipples);
+      };
+    })();
+  </script>
+</body>
+</html>
